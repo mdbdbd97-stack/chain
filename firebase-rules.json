@@ -1,0 +1,42 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "players": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        "name": {
+          ".validate": "!data.exists() || data.val() === newData.val()"
+        }
+      }
+    },
+    "names": {
+      "$name": {
+        ".read": true,
+        ".write": "!data.exists() || !newData.exists()"
+      }
+    },
+    "seen": {
+      "$id": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "queue": {
+      ".read": true,
+      "$id": {
+        ".write": true
+      }
+    },
+    "claims": {
+      "$room": {
+        ".write": "!data.exists()"
+      }
+    }
+  }
+}

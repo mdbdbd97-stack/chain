@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي البوت: من يخمن أولاً؟</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            night: '#0b0f19',
+            surface: '#131b2e',
+            p1: '#06b6d4',
+            p2: '#f43f5e',
+            bot: '#8b5cf6',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5">
+
+  <!-- الشريط العلوي -->
+  <div class="w-full max-w-4xl flex items-center justify-between mb-3 px-1">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center shadow-lg">
+        <span class="text-lg">🤖</span>
+      </div>
+      <span class="font-extrabold text-sm sm:text-base tracking-wide text-slate-200">تحدي البوت — أونلاين</span>
+    </div>
+    <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-card text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800/80 transition cursor-pointer">
+      <span id="soundIcon">🔊</span>
+      <span id="soundLabel">الصوت: يعمل</span>
+    </button>
+  </div>
+
+  <main class="w-full max-w-4xl">
+
+    <!-- 1. شاشة البداية -->
+    <section id="startScreen" class="glass-card rounded-3xl p-6 sm:p-10 text-center animate-hint">
+      <div class="mx-auto w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 p-0.5 glow-bot mb-5 animate-bot-idle">
+        <div class="w-full h-full bg-night rounded-[22px] flex items-center justify-center text-4xl">🤖</div>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-black mb-2 bg-gradient-to-l from-cyan-400 via-violet-300 to-rose-400 bg-clip-text text-transparent">
+        تحدي البوت: من يخمن أولاً؟
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-7 leading-relaxed">
+        بدون خيارات! البوت يعرض 3 تلميحات متدرجة، اضغط الجرس أسرع من الفريق المنافس واكتب الكلمة الصحيحة.
+      </p>
+
+      <div class="max-w-2xl mx-auto mb-5 text-right grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-slate-900/70 border border-cyan-500/30 rounded-2xl p-3.5">
+          <label for="playerNameInput" class="block text-xs font-bold text-cyan-300 mb-1.5">اسم اللاعب</label>
+          <input id="playerNameInput" type="text" maxlength="16" placeholder="اكتب اسمك داخل اللعبة"
+            class="w-full bg-night/90 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-white font-bold outline-none" />
+          <button id="deleteNameBtn" type="button" class="hidden-screen mt-2 text-xs font-bold text-rose-300 underline cursor-pointer">حذف اسمي</button>
+        </div>
+        <div class="bg-slate-900/70 border border-violet-500/30 rounded-2xl p-3.5">
+          <label for="roomCodeInput" class="block text-xs font-bold text-violet-300 mb-1.5">رمز الغرفة (للانضمام)</label>
+          <input id="roomCodeInput" type="text" maxlength="12" placeholder="أدخل رمز صديقك"
+            class="w-full bg-night/90 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2 text-white font-bold uppercase outline-none" />
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-slate-900/70 border border-amber-400/30 rounded-2xl p-4 text-right">
+          <div class="text-xs font-bold text-amber-300">رصيد الشرارات</div>
+          <div class="text-3xl font-black text-amber-200 mt-1"><span id="sparkBalance">0</span> ✨</div><div class="text-xs text-slate-400 mt-1">نقاطك التراكمية: <b id="careerPoints" class="text-white">0</b></div>
+          <button id="watchAdHomeBtn" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 text-sm font-black">📺 مشاهدة إعلان وربح شرارات</button>
+          <p id="adHomeStatus" class="text-[11px] text-slate-400 mt-2"></p>
+        </div>
+        <div class="bg-slate-900/70 border border-violet-400/30 rounded-2xl p-4 text-right">
+          <div class="text-xs font-bold text-violet-300">المتجر</div>
+          <div class="text-sm text-slate-300 mt-2">تلميح إضافي للمباراة</div>
+          <div class="text-xl font-black text-white mt-1">50 ✨</div>
+          <p class="text-[11px] text-slate-400 mt-2">يمكن شراء التلميح أثناء الجولة من رصيدك.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto mb-6">
+        <select id="categorySelect" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none">
+          <option value="مختلط">🎲 كل التصنيفات</option>
+        </select>
+        <div class="flex items-center gap-1.5 bg-slate-900/70 p-1 rounded-xl border border-slate-800">
+          <button type="button" data-rounds="3" class="round-choice flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 cursor-pointer">3</button>
+          <button type="button" data-rounds="5" class="round-choice flex-1 py-2 rounded-lg text-sm font-bold bg-violet-600 text-white cursor-pointer">5</button>
+          <button type="button" data-rounds="7" class="round-choice flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 cursor-pointer">7</button>
+          <button type="button" data-rounds="10" class="round-choice flex-1 py-2 rounded-lg text-sm font-bold text-slate-300 cursor-pointer">10</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <button id="createRoomBtn" type="button" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 text-white font-black text-lg shadow-xl active:scale-95 transition cursor-pointer">＋ إنشاء غرفة</button>
+        <button id="startGameBtn" type="button" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-l from-cyan-500 via-violet-600 to-rose-500 text-white font-black text-lg shadow-2xl hover:brightness-110 active:scale-95 transition cursor-pointer">🔗 الانضمام إلى غرفة</button>
+      </div>
+      <p id="lobbyError" class="text-rose-300 text-sm font-bold mt-3 min-h-[20px]"></p>
+      <div class="max-w-2xl mx-auto mt-4 flex flex-col gap-2"><button id="findPlayerBtn" type="button" class="w-full rounded-full py-3 font-black cursor-pointer bg-cyan-400 text-slate-900 text-lg">🔎 ابحث عن لاعب</button><div class="flex gap-2"><button id="wheelBtn" type="button" class="w-full rounded-full py-3 font-black cursor-pointer bg-amber-400 text-slate-900">🎡 عجلة الحظ</button><button id="profileBtn" type="button" class="w-full rounded-full py-3 font-black cursor-pointer bg-white text-slate-900">👤 بطاقتي</button></div></div>
+      <div class="max-w-2xl mx-auto mt-4 bg-slate-900/70 border border-amber-400/30 rounded-2xl p-4 text-right">
+        <h2 class="text-sm font-black text-amber-300 mb-2">🏆 قائمة صدارة اللاعبين</h2>
+        <div class="flex gap-4 mb-2 text-xs font-black">
+          <button id="tabWeek" type="button" onclick="setBoard('week')" class="cursor-pointer">هذا الأسبوع</button>
+          <button id="tabAll" type="button" onclick="setBoard('all')" class="cursor-pointer" style="opacity:.45">كل الأوقات</button>
+        </div>
+        <ol id="leaderboardList" class="flex flex-col gap-1 text-sm font-bold max-h-72 overflow-y-auto">جاري التحميل...</ol>
+      </div>
+    </section>
+
+    <!-- شاشة انتظار دخول اللاعب/الفريق الثاني -->
+    <section id="waitingScreen" class="hidden-screen glass-card rounded-3xl p-6 sm:p-10 text-center animate-hint">
+      <div class="text-4xl mb-3">⏳</div>
+      <h2 class="text-2xl sm:text-3xl font-black mb-2">الغرفة جاهزة: <span id="waitRoomCode" class="text-cyan-400">TEAM77</span></h2>
+      <p class="text-slate-300 text-sm mb-4">لن تبدأ اللعبة إلا بعد دخول الفريق الثاني إلى نفس رمز الغرفة.</p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+        <button id="copyInviteBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 border border-violet-400/40 text-violet-100 text-xs sm:text-sm font-bold cursor-pointer">
+          🔗 نسخ رابط الدعوة
+        </button>
+        <span id="inviteStatusText" class="text-xs text-emerald-300 font-bold"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto mb-6">
+        <div id="slotTeamA" class="rounded-2xl p-4 bg-slate-900/80 border border-cyan-500/30 font-bold">
+          🔵 الفريق 1: <span id="slotAStatus">بانتظار الدخول...</span>
+        </div>
+        <div id="slotTeamB" class="rounded-2xl p-4 bg-slate-900/80 border border-rose-500/30 font-bold">
+          🔴 الفريق 2: <span id="slotBStatus">بانتظار الدخول...</span>
+        </div>
+      </div>
+
+      <button id="hostStartMatchBtn" type="button" disabled
+        class="px-10 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 disabled:opacity-40 font-black text-white cursor-pointer">
+        بانتظار دخول اللاعب الثاني...
+      </button>
+      <button id="leaveRoomBtn" type="button"
+        class="mt-3 block mx-auto px-6 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold cursor-pointer">
+        مغادرة الغرفة
+      </button>
+    </section>
+
+    <!-- 2. شاشة اللعب -->
+    <section id="gameScreen" class="hidden-screen flex flex-col gap-3 sm:gap-4">
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
+        <div id="p1ScoreCard" class="glass-card rounded-2xl p-3 sm:p-4 border-t-4 border-t-cyan-400">
+          <div class="flex items-center justify-between gap-1">
+            <span id="p1DisplayName" class="font-extrabold text-xs sm:text-base text-cyan-300 truncate">الفريق 1</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold">A</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="p1Score" class="text-2xl sm:text-4xl font-black text-white">0</span>
+            <span class="text-[11px] text-slate-400 font-bold">نقطة</span>
+          </div>
+          <div id="p1StatusBadge" class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1 h-4"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center text-center">
+          <span class="text-[11px] text-slate-400 font-bold">غرفة <span id="activeRoomLabel" class="text-white">TEAM77</span></span>
+          <div class="text-lg sm:text-2xl font-black text-white leading-tight">
+            <span id="currentRoundText" class="text-violet-400">1</span>
+            <span class="text-slate-500 text-sm"> / </span>
+            <span id="totalRoundsText">5</span>
+          </div>
+          <span id="categoryBadge" class="mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">تصنيف</span>
+        </div>
+
+        <div id="p2ScoreCard" class="glass-card rounded-2xl p-3 sm:p-4 border-t-4 border-t-rose-400">
+          <div class="flex items-center justify-between gap-1">
+            <span id="p2DisplayName" class="font-extrabold text-xs sm:text-base text-rose-300 truncate">الفريق 2</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 font-bold">L</span>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span id="p2Score" class="text-2xl sm:text-4xl font-black text-white">0</span>
+            <span class="text-[11px] text-slate-400 font-bold">نقطة</span>
+          </div>
+          <div id="p2StatusBadge" class="text-[10px] sm:text-xs font-bold text-slate-400 mt-1 h-4"></div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/60">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-violet-600/25 border border-violet-400/40 flex items-center justify-center text-xl">🤖</div>
+            <div>
+              <div class="text-sm font-extrabold text-white">البوت الواصف</div>
+              <div id="botStateText" class="text-xs text-violet-300 font-semibold">يجهز التلميح الأول...</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 flex items-center gap-1.5">
+              <span class="text-xs text-slate-400 font-bold">القيمة:</span>
+              <span id="currentPointsValue" class="text-sm sm:text-base font-black text-emerald-400">50</span>
+            </div>
+            <button id="extraHintBtn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-bold transition cursor-pointer">
+              ✨ تلميح إضافي (50 شرارة)
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1">
+            <span id="hintTimerLabel">التلميح التالي خلال...</span>
+            <span id="hintTimerSeconds">40ث</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+            <div id="hintProgressBar" class="h-full bg-gradient-to-l from-violet-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-100 ease-linear" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div id="hintsContainer" class="flex flex-col gap-3 min-h-[190px] justify-center"></div>
+
+        <div id="roundFeedbackBox" class="hidden-screen mt-4 p-4 rounded-2xl border text-center animate-hint">
+          <div id="feedbackTitle" class="text-lg sm:text-xl font-black mb-1"></div>
+          <div id="feedbackSub" class="text-sm text-slate-200 font-semibold"></div>
+        </div>
+
+        <div id="answerOverlay" class="hidden-screen absolute inset-0 bg-night/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-5 sm:p-8 animate-hint">
+          <div id="activePlayerTag" class="px-4 py-1.5 rounded-full text-sm font-black mb-3"></div>
+          <h3 class="text-lg sm:text-2xl font-extrabold text-white mb-2 text-center">اكتب الكلمة بسرعة!</h3>
+          <div class="w-full max-w-md mb-4">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-400">الوقت المتبقي للإجابة</span>
+              <span id="answerTimerText" class="text-amber-400 font-black">10 ث</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="answerProgressBar" class="h-full bg-amber-400 rounded-full transition-all duration-100 ease-linear" style="width: 100%;"></div>
+            </div>
+          </div>
+          <form id="answerForm" class="w-full max-w-md flex flex-col sm:flex-row gap-2.5">
+            <input id="answerInput" type="text" autocomplete="off" placeholder="اكتب تخمينك هنا..."
+              class="flex-1 bg-slate-900 border-2 border-slate-600 focus:border-white rounded-2xl px-4 py-3.5 text-white text-center sm:text-right text-lg font-bold outline-none" />
+            <button type="submit" class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 text-white font-black text-base cursor-pointer">
+              إرسال
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:gap-5">
+        <button id="p1BuzzerBtn" type="button" class="buzzer-btn glow-p1 rounded-3xl py-5 sm:py-7 px-3 bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex flex-col items-center justify-center gap-1 cursor-pointer select-none">
+          <span class="text-2xl sm:text-3xl">🔔</span>
+          <span class="text-sm sm:text-xl font-black">أجب الآن! (جرس)</span>
+          <span id="p1BuzzerName" class="text-xs font-bold text-cyan-100 truncate max-w-full">الفريق 1</span>
+        </button>
+        <button id="p2BuzzerBtn" type="button" class="buzzer-btn glow-p2 rounded-3xl py-5 sm:py-7 px-3 bg-gradient-to-br from-rose-500 to-orange-500 text-white flex flex-col items-center justify-center gap-1 cursor-pointer select-none">
+          <span class="text-2xl sm:text-3xl">🔔</span>
+          <span class="text-sm sm:text-xl font-black">أجب الآن! (جرس)</span>
+          <span id="p2BuzzerName" class="text-xs font-bold text-rose-100 truncate max-w-full">الفريق 2</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. شاشة النتائج -->
+    <section id="resultScreen" class="hidden-screen glass-card rounded-3xl p-6 sm:p-10 text-center animate-hint">
+      <div class="text-6xl sm:text-7xl mb-3">🏆</div>
+      <h2 id="winnerTitle" class="text-3xl sm:text-5xl font-black mb-2 bg-gradient-to-l from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">الفائز</h2>
+      <p id="winnerSubtitle" class="text-slate-300 text-sm sm:text-base mb-8"></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-8">
+        <div id="finalP1Card" class="rounded-2xl p-5 bg-slate-900/80 border-2 border-cyan-500/40 flex flex-col items-center">
+          <span id="finalP1Name" class="text-base font-extrabold text-cyan-300 mb-1">الفريق 1</span>
+          <span id="finalP1Score" class="text-4xl sm:text-5xl font-black text-white">0</span>
+        </div>
+        <div id="finalP2Card" class="rounded-2xl p-5 bg-slate-900/80 border-2 border-rose-500/40 flex flex-col items-center">
+          <span id="finalP2Name" class="text-base font-extrabold text-rose-300 mb-1">الفريق 2</span>
+          <span id="finalP2Score" class="text-4xl sm:text-5xl font-black text-white">0</span>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="playAgainBtn" type="button" class="px-9 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-500 to-violet-600 text-white font-black cursor-pointer">🔄 إعادة اللعب</button>
+        <button id="changeNamesBtn" type="button" class="px-9 py-3.5 rounded-2xl bg-slate-800 border border-slate-600 text-slate-100 font-bold cursor-pointer">✏️ تغيير الإعدادات</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة إعلان مكافأة (تُستبدل بـ AdMob Rewarded عند تغليف التطبيق) -->
+  <div id="adModal" class="hidden-screen fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-6 max-w-sm w-full text-center flex flex-col gap-3">
+      <h3 class="text-lg font-black text-amber-300">📺 إعلان مكافأة للتلميح الإضافي</h3>
+      <p id="adCountdown" class="text-sm text-slate-300">يرجى الانتظار 4 ثوانٍ...</p>
+      <button id="adClaimBtn" type="button" disabled class="py-3 rounded-xl bg-emerald-500 disabled:opacity-40 font-black text-white cursor-pointer">فتح التلميح الإضافي</button>
+      <button id="adCancelBtn" type="button" class="py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold cursor-pointer">إلغاء</button>
+    </div>
+  </div>
+
+  <div id="wheelBox" class="box hidden-screen fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"><div class="w-full max-w-sm rounded-3xl bg-slate-800 p-5 text-center flex flex-col items-center gap-3"><h2 class="text-2xl font-black">عجلة الحظ</h2><div class="text-2xl">🔻</div><div id="wheel" style="position:relative;width:240px;height:240px;border-radius:50%;border:8px solid #fbbf24;box-sizing:content-box;transition:transform 4s cubic-bezier(.15,.8,.2,1)"></div><p id="wheelInfo" class="font-bold"></p><button id="spinBtn" type="button" class="w-full rounded-full py-3 font-black cursor-pointer bg-cyan-400 text-slate-900 disabled:opacity-40">أدر العجلة</button><button type="button" class="close-box text-sm font-bold underline cursor-pointer">رجوع</button></div></div>
+<div id="profileBox" class="box hidden-screen fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"><div class="w-full max-w-sm rounded-3xl bg-slate-800 p-5 text-center flex flex-col items-center gap-3"><div id="profileAvatar" class="w-24 h-24 rounded-full bg-rose-500 border-4 border-white flex items-center justify-center text-4xl font-black"></div><h2 id="profileName" class="text-2xl font-black"></h2><p id="profileStats" class="font-bold"></p><button type="button" class="close-box text-sm font-bold underline cursor-pointer">رجوع</button></div></div>
+  <script src="players.js?v=13"></script>
+  <script src="game.js?v=15"></script>
+  <script src="features.js?v=14"></script>
+</body>
+</html>
